@@ -39,7 +39,8 @@ SUM aggregation occurs in the final mart.
 
 - Python 3.11+
 - A dbt project with a compiled `manifest.json` (`dbt compile` or `dbt run`)
-- An [Anthropic API key](https://console.anthropic.com/)
+- An Anthropic API key — get one from [console.anthropic.com](https://console.anthropic.com/) → **API Keys**
+  > Note: this is separate from the console login used by Claude Code. Even if you're already signed in to the Anthropic Console, you need to generate an API key explicitly.
 
 ## Installation
 
