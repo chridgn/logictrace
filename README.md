@@ -45,10 +45,14 @@ SUM aggregation occurs in the final mart.
 ## Installation
 
 ```bash
+pip install logictrace
+```
+
+Or install from source:
+
+```bash
 git clone https://github.com/chridgn/logictrace
 cd logictrace
-python3 -m venv .venv
-source .venv/bin/activate
 pip install -e .
 ```
 
