@@ -1,0 +1,68 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12/manifest.json",
+    "dbt_version": "1.8.0",
+    "generated_at": "2024-01-01T00:00:00.000000Z",
+    "invocation_id": "test-invocation",
+    "env": {}
+  },
+  "nodes": {
+    "model.jaffle_shop.stg_transactions": {
+      "unique_id": "model.jaffle_shop.stg_transactions",
+      "name": "stg_transactions",
+      "schema": "staging",
+      "original_file_path": "models/staging/stg_transactions.sql",
+      "compiled_code": "SELECT\n    id AS transaction_id,\n    CAST(sale_price AS DOUBLE) AS transaction_amount,\n    customer_id,\n    created_at\nFROM raw.raw_transactions",
+      "depends_on": {
+        "nodes": ["source.jaffle_shop.raw.raw_transactions"]
+      },
+      "columns": {
+        "transaction_amount": {
+          "name": "transaction_amount",
+          "description": "Sale price cast to float"
+        }
+      }
+    },
+    "model.jaffle_shop.int_transactions_cleaned": {
+      "unique_id": "model.jaffle_shop.int_transactions_cleaned",
+      "name": "int_transactions_cleaned",
+      "schema": "intermediate",
+      "original_file_path": "models/intermediate/int_transactions_cleaned.sql",
+      "compiled_code": "SELECT\n    transaction_id,\n    transaction_amount,\n    customer_id,\n    created_at\nFROM staging.stg_transactions\nWHERE transaction_amount > 1000",
+      "depends_on": {
+        "nodes": ["model.jaffle_shop.stg_transactions"]
+      },
+      "columns": {}
+    },
+    "model.jaffle_shop.fct_revenue_monthly": {
+      "unique_id": "model.jaffle_shop.fct_revenue_monthly",
+      "name": "fct_revenue_monthly",
+      "schema": "marts",
+      "original_file_path": "models/marts/fct_revenue_monthly.sql",
+      "compiled_code": "SELECT\n    DATE_TRUNC('month', created_at) AS month,\n    SUM(transaction_amount) AS revenue\nFROM intermediate.int_transactions_cleaned\nGROUP BY 1",
+      "depends_on": {
+        "nodes": ["model.jaffle_shop.int_transactions_cleaned"]
+      },
+      "columns": {
+        "revenue": {
+          "name": "revenue",
+          "description": "Monthly revenue"
+        }
+      }
+    }
+  },
+  "sources": {
+    "source.jaffle_shop.raw.raw_transactions": {
+      "unique_id": "source.jaffle_shop.raw.raw_transactions",
+      "name": "raw_transactions",
+      "schema": "raw",
+      "original_file_path": "models/sources.yml",
+      "columns": {
+        "sale_price": {
+          "name": "sale_price",
+          "description": "Raw sale price as string"
+        }
+      }
+    }
+  }
+}
